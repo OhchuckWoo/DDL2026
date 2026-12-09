@@ -1,0 +1,95 @@
+UVM_INFO $UVM_HOME/base/uvm_root.svh(449) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2017
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2-2017:UVM:1.0
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_INFO $UVM_HOME/base/uvm_root.svh(517) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test soc_post_test...
+UVM_INFO verif/uvm/tests/soc_post_test.sv(67) @ 0: uvm_test_top.chk [POST] fault addr 200 mask 800 value 800 -> predict: pattern 555 fails at 200 (reads d55), 450 Host accesses
+UVM_INFO $UVM_HOME/base/uvm_traversal.svh(289) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "uvm_test_top" of the component "uvm_test_top" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "chk" of the component "uvm_test_top.chk" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "imp" of the component "uvm_test_top.chk.imp" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "env" of the component "uvm_test_top.env" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "bmon" of the component "uvm_test_top.env.bmon" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.bmon.ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cam" of the component "uvm_test_top.env.cam" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "drv" of the component "uvm_test_top.env.cam.drv" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.cam.drv.ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "rsp_port" of the component "uvm_test_top.env.cam.drv.rsp_port" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "seq_item_port" of the component "uvm_test_top.env.cam.drv.seq_item_port" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "mon" of the component "uvm_test_top.env.cam.mon" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.cam.mon.ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "sqr" of the component "uvm_test_top.env.cam.sqr" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "req_fifo" of the component "uvm_test_top.env.cam.sqr.req_fifo" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_ap" of the component "uvm_test_top.env.cam.sqr.req_fifo.get_ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_peek_export" of the component "uvm_test_top.env.cam.sqr.req_fifo.get_peek_export" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_ap" of the component "uvm_test_top.env.cam.sqr.req_fifo.put_ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_export" of the component "uvm_test_top.env.cam.sqr.req_fifo.put_export" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "rsp_export" of the component "uvm_test_top.env.cam.sqr.rsp_export" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "seq_item_export" of the component "uvm_test_top.env.cam.sqr.seq_item_export" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "sqr_rsp_analysis_fifo" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "analysis_export" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.analysis_export" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_ap" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.get_ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_peek_export" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.get_peek_export" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_ap" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.put_ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_export" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.put_export" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cov" of the component "uvm_test_top.env.cov" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cam_imp" of the component "uvm_test_top.env.cov.cam_imp" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "out_imp" of the component "uvm_test_top.env.cov.out_imp" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "gpio" of the component "uvm_test_top.env.gpio" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "mon" of the component "uvm_test_top.env.gpio.mon" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.gpio.mon.ap" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "sb" of the component "uvm_test_top.env.sb" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "acc_imp" of the component "uvm_test_top.env.sb.acc_imp" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cam_imp" of the component "uvm_test_top.env.sb.cam_imp" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "out_imp" of the component "uvm_test_top.env.sb.out_imp" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "hmon" of the component "uvm_test_top.hmon" violates the uvm component name constraints
+UVM_WARNING $UVM_HOME/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.hmon.ap" violates the uvm component name constraints
+UVM_ERROR verif/uvm/tests/soc_post_test.sv(108) @ 206700000: uvm_test_top.chk [POST] access 450: got write 3f8 <- ffe, expected write 3f8 <- fff
+UVM_INFO verif/uvm/tests/soc_post_test.sv(119) @ 206700000: uvm_test_top.chk [POST] POST stopped at clock 3174: last read 200 -> d55, then write 3f8 <- ffe
+UVM_ERROR verif/uvm/env/soc_scoreboard.sv(32) @ 206733000: uvm_test_top.env.sb [SB] frame_id 255: class 14, expected 15
+UVM_INFO verif/uvm/env/soc_scoreboard.sv(38) @ 206733000: uvm_test_top.env.sb [SB] frame_id 255 after -1 (frames lost in pipeline)
+UVM_INFO verif/uvm/seq/soc_seq_lib.sv(24) @ 1625000000: uvm_test_top.env.cam.sqr@@seq [SEQ] img 1 label 6 gap 3985
+UVM_INFO verif/uvm/seq/soc_seq_lib.sv(24) @ 1892410000: uvm_test_top.env.cam.sqr@@seq [SEQ] img 18 label 3 gap 3324
+UVM_INFO verif/uvm/seq/soc_seq_lib.sv(24) @ 2116855000: uvm_test_top.env.cam.sqr@@seq [SEQ] img 9 label 1 gap 4160
+UVM_ERROR verif/uvm/tests/soc_post_test.sv(128) @ 3695640000: uvm_test_top.chk [POST] 1 accesses differ from the model
+UVM_INFO verif/uvm/tests/soc_post_test.sv(175) @ 3695640000: uvm_test_top [POST] POST fail at pattern 555 address 200 (read d55) as predicted: clock 3174, matched 449/450 accesses (0x555 W448 R1, 0xAAA W0 R0), after 0, BOOT 1, GPIO_OUT ffe, worker runs 0
+UVM_ERROR verif/uvm/tests/soc_post_test.sv(179) @ 3695640000: uvm_test_top [POST] GPIO_OUT = ffe at the end, expected 0xFFF
+UVM_INFO verif/uvm/env/soc_coverage.sv(26) @ 3695640000: uvm_test_top.env.cov [COV] classes covered 0/10 [ 0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 9:0 ], gaps short/mid/long 0/3/0
+UVM_INFO verif/uvm/tests/soc_post_test.sv(31) @ 3695640000: uvm_test_top.env.sb [SB] camera frames 3, accepted 0, outputs 1, matched 0xFFF 0 (expected: one 0xFFF, no frame accepted)
+UVM_ERROR verif/uvm/tests/soc_post_test.sv(33) @ 3695640000: uvm_test_top.env.sb [SB] 1 GPIO outputs (0 were 0xFFF), expected exactly one 0xFFF
+UVM_INFO $UVM_HOME/base/uvm_report_server.svh(864) @ 3695640000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :   13
+UVM_WARNING :   39
+UVM_ERROR :    5
+UVM_FATAL :    0
+** Report counts by id
+[COV]     1
+[NO_DPI_TSTNAME]     1
+[POST]     6
+[RNTST]     1
+[SB]     4
+[SEQ]     3
+[UVM/COMP/NAME]    39
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+
+- $UVM_HOME/base/uvm_root.svh:585: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 4ms; walltime 0.668 s; speed 5.529 ms/s
+- Verilator: cpu 0.601 s on 1 threads; allocated 17 MB
