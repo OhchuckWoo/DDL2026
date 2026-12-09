@@ -1,0 +1,348 @@
+From dcb3a303447284615aaa5de589349380747fbd60 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 08:17:53 +0000
+Subject: [PATCH] =?UTF-8?q?UVM:=20TIMEOUT=20=EC=8B=9C=ED=97=98=20(soc=5Fti?=
+ =?UTF-8?q?meout=5Ftest)=20=EC=B6=94=EA=B0=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+DONE 을 쓰지 않는 Worker Firmware(verif/board/fw/cc_hang.s)로 Flash 를 바꿔
+모든 프레임이 Cluster Controller TIMEOUT 으로 끝나게 하고 다음을 확인한다.
+- RUN 이 정확히 CC_TIMEOUT(65,536)클럭 뒤 끝나고 같은 클럭에 TIMEOUT, CLUSTER 이벤트
+- Host 가 TIMEOUT 을 곧바로 지움, ERR_CNT = TIMEOUT 횟수
+- 부분 결과 쓰기(GATHER), DONE, GPIO 출력 없음
+- TIMEOUT 뒤에도 다음 프레임을 처리 (프레임 3장 모두 RUN), 끝나면 슬롯 FREE
+
+새 파일: agents/cc_monitor.sv (수동 monitor), tests/soc_timeout_test.sv
+(scoreboard 는 factory override 로 "출력 없음이 정상" 버전을 끼워서 soc_scoreboard.sv 는 그대로).
+공용 파일: soc_if.sv 에 cc_if, soc_tb_top.sv 연결, soc_uvm_pkg.sv include,
+gen_uvm_data.py 가 flash_hang.hex 생성, ci_uvm_steps.sh 의 run_uvm 이 Flash 파일 인자를 받음.
+
+Verilator 5.054 + uvm-2017-1.0-vlt 로 기존 3개 시험과 함께 PASS 확인.
+일부러 넣은 버그 5가지(TIMEOUT 1클럭 일찍, TIMEOUT 뒤 GATHER, 이벤트 없음,
+ERR_CNT 미증가, 정상 펌웨어)를 모두 잡는 것도 확인.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SCRAwEbNxdSeP5PxtjxAXX
+---
+ scripts/ci_uvm_steps.sh             |  8 ++-
+ verif/uvm/agents/cc_monitor.sv      | 68 +++++++++++++++++++++
+ verif/uvm/gen_uvm_data.py           |  5 +-
+ verif/uvm/soc_if.sv                 | 11 ++++
+ verif/uvm/soc_tb_top.sv             | 16 ++++-
+ verif/uvm/soc_uvm_pkg.sv            |  2 +
+ verif/uvm/tests/soc_timeout_test.sv | 94 +++++++++++++++++++++++++++++
+ 7 files changed, 199 insertions(+), 5 deletions(-)
+ create mode 100644 verif/uvm/agents/cc_monitor.sv
+ create mode 100644 verif/uvm/tests/soc_timeout_test.sv
+
+diff --git a/scripts/ci_uvm_steps.sh b/scripts/ci_uvm_steps.sh
+index 267d2c1..50e8a25 100644
+--- a/scripts/ci_uvm_steps.sh
++++ b/scripts/ci_uvm_steps.sh
+@@ -1,11 +1,12 @@
+ # ci_uvm.sh 가 source 한다. UVM 시험.
+-run_uvm() {  # run_uvm <test>
+-  local t=$1
+-  if build/uvm/soc/Vsoc_tb_top +UVM_TESTNAME=$t +BOOTROM=build/uvm/boot.hex +FLASH=build/uvm/flash.hex \
++run_uvm() {  # run_uvm <test> [flash.hex]
++  local t=$1 fl=${2:-build/uvm/flash.hex}
++  if build/uvm/soc/Vsoc_tb_top +UVM_TESTNAME=$t +BOOTROM=build/uvm/boot.hex +FLASH=$fl \
+        +FRAMES=build/uvm/frames.hex +LABELS=build/uvm/labels.hex > build/logs/uvm_$t.log 2>&1 \
+      && grep -q "UVM_ERROR :    0" build/logs/uvm_$t.log && grep -q "UVM_FATAL :    0" build/logs/uvm_$t.log; then
+     echo "PASS uvm $t: $(grep -o 'camera frames.*' build/logs/uvm_$t.log | head -1)"
+     grep -o 'classes covered.*' build/logs/uvm_$t.log | head -1
++    grep -o 'accepted [0-9]*, RUN .*' build/logs/uvm_$t.log | head -1
+   else
+     echo "FAIL uvm $t"; grep -E "UVM_(ERROR|FATAL)|%Error|Assertion" build/logs/uvm_$t.log | head -30
+     tail -n 30 build/logs/uvm_$t.log; fail=1
+@@ -22,6 +23,7 @@ if verilator -Wno-fatal -Wno-lint -Wno-style --binary --timing --assert -j "$(np
+      --Mdir build/uvm/soc > build/logs/uvm_build.log 2>&1; then
+   echo "PASS uvm build"
+   for t in soc_base_test soc_stress_test soc_run_test; do run_uvm $t; done
++  run_uvm soc_timeout_test build/uvm/flash_hang.hex
+ else
+   echo "FAIL uvm build"; grep -E "%Error" build/logs/uvm_build.log | head -40; fail=1
+ fi
+diff --git a/verif/uvm/agents/cc_monitor.sv b/verif/uvm/agents/cc_monitor.sv
+new file mode 100644
+index 0000000..90e7c76
+--- /dev/null
++++ b/verif/uvm/agents/cc_monitor.sv
+@@ -0,0 +1,68 @@
++// Cluster Controller 감시 (수동 monitor: 핀을 움직이지 않고 보기만 한다).
++// Worker 가 한 번 실행될 때마다(wrst_n = 1 인 구간 = RUN 상태) cc_run_item 하나를 보낸다.
++// RUN 이 TIMEOUT 으로 끝났으면 Host 가 TIMEOUT 비트를 지울 때까지 기다렸다가 보낸다.
++class cc_run_item extends uvm_sequence_item;
++    longint t_start;          // RUN 첫 클럭 (리셋 해제 후 클럭 번호)
++    int     len;              // RUN 길이: wrst_n = 1 이었던 클럭 수
++    bit     timeout;          // RUN 이 끝난 클럭에 CC_STAT.TIMEOUT
++    bit     evt;              // 같은 클럭에 CLUSTER 이벤트 펄스
++    int     clear_lat = -1;   // TIMEOUT 이 켜진 뒤 Host 가 지우기까지 클럭 (-1: 해당 없음)
++    `uvm_object_utils(cc_run_item)
++    function new(string name = "cc_run_item"); super.new(name); endfunction
++    function string convert2string();
++        return $sformatf("RUN start %0d, len %0d, timeout %0b, evt %0b, cleared after %0d",
++                         t_start, len, timeout, evt, clear_lat);
++    endfunction
++endclass
++
++class cc_monitor extends uvm_monitor;
++    `uvm_component_utils(cc_monitor)
++    virtual cc_if vif;
++    uvm_analysis_port #(cc_run_item) ap;
++    int n_gather_wr = 0;      // GATHER 쓰기 클럭 수 (부분 결과를 Shared RAM 에 쓴 횟수)
++    int n_done      = 0;      // CC_STAT.DONE 이 켜진 횟수
++    cc_run_item wait_clr;     // TIMEOUT 비트가 지워지길 기다리는 RUN
++
++    function new(string name, uvm_component parent); super.new(name, parent); ap = new("ap", this); endfunction
++    function void build_phase(uvm_phase phase);
++        if (!uvm_config_db #(virtual cc_if)::get(this, "", "cc_vif", vif))
++            `uvm_fatal("NOVIF", "cc_vif missing")
++    endfunction
++
++    // 신호는 posedge 에 바뀌므로 negedge 에 읽는다 (경쟁 없음)
++    task run_phase(uvm_phase phase);
++        cc_run_item it;
++        longint cyc = 0;
++        bit run = 0, last_done = 0;
++        wait (vif.rst_n === 1'b1);
++        forever begin
++            @(negedge vif.clk);
++            cyc++;
++            if (vif.gather_we) n_gather_wr++;
++            if (vif.done_bit && !last_done) n_done++;
++            last_done = vif.done_bit;
++            if (vif.wrst_n && !run) begin                 // RUN 시작
++                run = 1;
++                it = cc_run_item::type_id::create("run");
++                it.t_start = cyc;
++            end else if (!vif.wrst_n && run) begin        // RUN 끝
++                run = 0;
++                it.len     = int'(cyc - it.t_start);
++                it.timeout = vif.timeout_bit;
++                it.evt     = vif.evt_cluster;
++                if (it.timeout) wait_clr = it;
++                else ap.write(it);
++            end
++            if (wait_clr != null && !vif.timeout_bit) begin // Host 가 TIMEOUT 을 지움
++                wait_clr.clear_lat = int'(cyc - (wait_clr.t_start + wait_clr.len));
++                ap.write(wait_clr);
++                wait_clr = null;
++            end
++        end
++    endtask
++
++    function void check_phase(uvm_phase phase);
++        if (wait_clr != null)
++            `uvm_error("CCMON", $sformatf("TIMEOUT never cleared by Host: %s", wait_clr.convert2string()))
++    endfunction
++endclass
+diff --git a/verif/uvm/gen_uvm_data.py b/verif/uvm/gen_uvm_data.py
+index 02490c3..e518130 100644
+--- a/verif/uvm/gen_uvm_data.py
++++ b/verif/uvm/gen_uvm_data.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ """UVM 시험 데이터 생성: build/uvm/ 에 boot.hex, flash.hex(실제 CNN), frames.hex(시험 이미지 묶음),
+-labels.hex, 그리고 SV 기준 모델용 cnn_weights.svh."""
++labels.hex, SV 기준 모델용 cnn_weights.svh, 그리고 TIMEOUT 시험용 flash_hang.hex."""
+ import json
+ import sys
+ from pathlib import Path
+@@ -21,6 +21,9 @@ def main():
+     asm.write_hex(OUT / "boot.hex", asm.assemble(ROOT / "sw/boot/bootloader.s").to_list(512))
+     asm.write_hex(OUT / "flash.hex", mkflash.build(ROOT / "sw/host/host_fw.s", ROOT / "sw/app/user_data.s",
+                                                    ROOT / "sw/worker/worker_fw.s"))
++    # TIMEOUT 시험: Worker Firmware 만 DONE 을 쓰지 않는 펌웨어로 바꾼 Flash
++    asm.write_hex(OUT / "flash_hang.hex", mkflash.build(ROOT / "sw/host/host_fw.s", ROOT / "sw/app/user_data.s",
++                                                        ROOT / "verif/board/fw/cc_hang.s"))
+     _, _, xt, yt = dataset.load()
+     words, labels = [], []
+     for i in range(N_IMG):
+diff --git a/verif/uvm/soc_if.sv b/verif/uvm/soc_if.sv
+index f3c6a81..79c601d 100644
+--- a/verif/uvm/soc_if.sv
++++ b/verif/uvm/soc_if.sv
+@@ -17,3 +17,14 @@ interface bus_if (input logic clk);
+     logic       dma_done;
+     logic       rst_n;
+ endinterface
++
++// 수동 감시용: Cluster Controller 와 Host 시스템 변수 (TIMEOUT 시험)
++interface cc_if (input logic clk);
++    logic        rst_n;
++    logic        wrst_n;              // 1 = Worker 실행 중 (RUN 상태)
++    logic        timeout_bit, done_bit; // CC_STAT.TIMEOUT, CC_STAT.DONE
++    logic        evt_cluster;         // CLUSTER 인터럽트 이벤트 (1클럭 펄스)
++    logic        gather_we;           // GATHER: 부분 결과를 Shared RAM 에 쓰는 클럭
++    logic [11:0] err_cnt, drop_cnt;   // Host Firmware 의 ERR_CNT, DROP_CNT (Shared RAM)
++    logic [11:0] slot_st, cl_busy;    // SLOT0_ST, CL_BUSY
++endinterface
+diff --git a/verif/uvm/soc_tb_top.sv b/verif/uvm/soc_tb_top.sv
+index 784d6c8..2b3bcf8 100644
+--- a/verif/uvm/soc_tb_top.sv
++++ b/verif/uvm/soc_tb_top.sv
+@@ -1,5 +1,5 @@
+ // UVM top: soc_top 과 인터페이스 연결, 데이터 로드, run_test
+-//   +BOOTROM +FLASH (메모리 모델), +FRAMES=<frames.hex> +LABELS=<labels.hex>, +UVM_TESTNAME
++//   +BOOTROM +FLASH (메모리 모델, TIMEOUT 시험은 flash_hang.hex), +FRAMES=<frames.hex> +LABELS=<labels.hex>, +UVM_TESTNAME
+ `timescale 1ns/1ps
+ module soc_tb_top;
+     import uvm_pkg::*;
+@@ -10,6 +10,7 @@ module soc_tb_top;
+     cam_if  cam  (clk);
+     gpio_if gpio (clk);
+     bus_if  bus  (clk);
++    cc_if   cc   (clk);
+ 
+     soc_top dut (
+         .clk, .rst_n,
+@@ -23,6 +24,18 @@ module soc_tb_top;
+     assign bus.dma_done = dut.u_dma.evt_dma;
+     assign bus.rst_n    = rst_n;
+ 
++    // Cluster Controller 내부 신호와 Host 시스템 변수 (주소는 sw/host/host_fw.s 의 .EQU)
++    assign cc.rst_n       = rst_n;
++    assign cc.wrst_n      = dut.u_cc.wrst_n;
++    assign cc.timeout_bit = dut.u_cc.timeout_bit;
++    assign cc.done_bit    = dut.u_cc.done_bit;
++    assign cc.evt_cluster = dut.u_cc.evt_cluster;
++    assign cc.gather_we   = dut.u_cc.m_req && dut.u_cc.m_we;
++    assign cc.slot_st     = dut.u_shared.mem[10'h2E0];   // SLOT0_ST
++    assign cc.cl_busy     = dut.u_shared.mem[10'h2E4];   // CL_BUSY
++    assign cc.drop_cnt    = dut.u_shared.mem[10'h2E9];   // DROP_CNT
++    assign cc.err_cnt     = dut.u_shared.mem[10'h2EA];   // ERR_CNT
++
+     initial begin
+         string f;
+         bit [7:0] fr [N_IMG_DATA * 128];
+@@ -32,6 +45,7 @@ module soc_tb_top;
+         uvm_config_db #(virtual cam_if)::set(null, "*", "cam_vif", cam);
+         uvm_config_db #(virtual gpio_if)::set(null, "*", "gpio_vif", gpio);
+         uvm_config_db #(virtual bus_if)::set(null, "*", "bus_vif", bus);
++        uvm_config_db #(virtual cc_if)::set(null, "*", "cc_vif", cc);
+         repeat (4) @(negedge clk);
+         rst_n = 1;
+     end
+diff --git a/verif/uvm/soc_uvm_pkg.sv b/verif/uvm/soc_uvm_pkg.sv
+index e95c8e3..1d16f16 100644
+--- a/verif/uvm/soc_uvm_pkg.sv
++++ b/verif/uvm/soc_uvm_pkg.sv
+@@ -7,10 +7,12 @@ package soc_uvm_pkg;
+     `include "agents/cam_agent.sv"
+     `include "agents/gpio_agent.sv"
+     `include "agents/bus_monitor.sv"
++    `include "agents/cc_monitor.sv"
+     `include "env/soc_ref_model.sv"
+     `include "env/soc_scoreboard.sv"
+     `include "env/soc_coverage.sv"
+     `include "env/soc_env.sv"
+     `include "seq/soc_seq_lib.sv"
+     `include "tests/soc_test_lib.sv"
++    `include "tests/soc_timeout_test.sv"
+ endpackage
+diff --git a/verif/uvm/tests/soc_timeout_test.sv b/verif/uvm/tests/soc_timeout_test.sv
+new file mode 100644
+index 0000000..acc4ed4
+--- /dev/null
++++ b/verif/uvm/tests/soc_timeout_test.sv
+@@ -0,0 +1,94 @@
++// TIMEOUT 시험: DONE 을 쓰지 않는 Worker Firmware(verif/board/fw/cc_hang.s)로 Flash 를 바꿔
++// 모든 프레임이 Cluster Controller TIMEOUT 으로 끝나게 하고, 보드가 약속대로 대처하는지 본다.
++//   실행: +UVM_TESTNAME=soc_timeout_test +FLASH=build/uvm/flash_hang.hex
++//
++// 확인하는 것
++//   1. RUN 은 정확히 CC_TIMEOUT(65,536)클럭 뒤에 끝나고, 그 클럭에 TIMEOUT 비트와 CLUSTER 이벤트
++//   2. Host 가 TIMEOUT 비트를 곧바로 지움 (CLUSTER 핸들러)
++//   3. 부분 결과를 쓰지 않음 (GATHER 없음), DONE 없음, GPIO 결과 없음
++//   4. 받아들인 프레임마다 TIMEOUT 1번, Host 의 ERR_CNT 가 같은 수
++//   5. TIMEOUT 뒤에도 다음 프레임을 다시 처리 (멈추지 않음), 끝나면 슬롯 FREE, CL_BUSY = 0
++
++// Scoreboard: 이 시험에서는 GPIO 결과가 하나도 없어야 정상이다.
++// 기존 soc_scoreboard 는 결과가 없으면 오류이므로, factory 로 이 class 를 대신 끼운다.
++class soc_timeout_sb extends soc_scoreboard;
++    `uvm_component_utils(soc_timeout_sb)
++    function new(string name, uvm_component parent); super.new(name, parent); endfunction
++    function void report_phase(uvm_phase phase);
++        `uvm_info("SB", $sformatf("camera frames %0d, accepted %0d, outputs %0d (expected 0: every frame times out)",
++                                  n_cam, n_acc, n_out), UVM_NONE)
++        if (n_out != 0) `uvm_error("SB", $sformatf("%0d GPIO outputs, expected none", n_out))
++    endfunction
++endclass
++
++// RUN 하나하나를 검사한다 (cc_monitor 의 방송을 받음)
++class soc_timeout_checker extends uvm_component;
++    `uvm_component_utils(soc_timeout_checker)
++    uvm_analysis_imp #(cc_run_item, soc_timeout_checker) imp;
++    int n_run = 0, n_timeout = 0;
++    int max_clear = 2000;           // TIMEOUT 뒤 Host 가 지우기까지 허용 클럭
++    function new(string name, uvm_component parent); super.new(name, parent); imp = new("imp", this); endfunction
++    function void write(cc_run_item t);
++        n_run++;
++        `uvm_info("TO", t.convert2string(), UVM_LOW)
++        if (!t.timeout) begin
++            `uvm_error("TO", $sformatf("RUN ended without TIMEOUT (hang firmware never finishes): %s", t.convert2string()))
++            return;
++        end
++        n_timeout++;
++        if (t.len != soc_pkg::CC_TIMEOUT)
++            `uvm_error("TO", $sformatf("RUN lasted %0d clocks, expected CC_TIMEOUT = %0d", t.len, soc_pkg::CC_TIMEOUT))
++        if (!t.evt)
++            `uvm_error("TO", "no CLUSTER event in the clock TIMEOUT was set")
++        if (t.clear_lat > max_clear)
++            `uvm_error("TO", $sformatf("Host cleared TIMEOUT after %0d clocks (limit %0d)", t.clear_lat, max_clear))
++    endfunction
++endclass
++
++class soc_timeout_test extends soc_base_test;
++    `uvm_component_utils(soc_timeout_test)
++    cc_monitor          ccm;
++    soc_timeout_checker chk;
++    virtual cc_if       vif;
++
++    function new(string name, uvm_component parent);
++        super.new(name, parent);
++        // 간격 > RUN(65,536) + 여유: 앞 프레임이 TIMEOUT 으로 끝난 뒤 다음 프레임이 온다 (버림 없음)
++        n_frames = 3; gap_min = 70000; gap_max = 80000;
++    endfunction
++
++    function void build_phase(uvm_phase phase);
++        soc_scoreboard::type_id::set_type_override(soc_timeout_sb::get_type());   // factory 바꿔 끼우기
++        super.build_phase(phase);                                                  // env 생성
++        ccm = cc_monitor::type_id::create("ccm", this);
++        chk = soc_timeout_checker::type_id::create("chk", this);
++        if (!uvm_config_db #(virtual cc_if)::get(this, "", "cc_vif", vif))
++            `uvm_fatal("NOVIF", "cc_vif missing")
++    endfunction
++
++    function void connect_phase(uvm_phase phase);
++        ccm.ap.connect(chk.imp);
++    endfunction
++
++    // 시험이 끝난 뒤 전체 결과 확인 (run_phase 다음, report_phase 전)
++    function void check_phase(uvm_phase phase);
++        int n_acc = env.sb.n_acc;
++        `uvm_info("TO", $sformatf("accepted %0d, RUN %0d, TIMEOUT %0d, ERR_CNT %0d, DROP_CNT %0d, GATHER writes %0d, DONE %0d",
++                                  n_acc, chk.n_run, chk.n_timeout, vif.err_cnt, vif.drop_cnt,
++                                  ccm.n_gather_wr, ccm.n_done), UVM_NONE)
++        if (n_acc < 2)
++            `uvm_error("TO", $sformatf("only %0d frames accepted, need 2 or more to see recovery", n_acc))
++        if (chk.n_timeout != n_acc)
++            `uvm_error("TO", $sformatf("%0d TIMEOUTs for %0d accepted frames", chk.n_timeout, n_acc))
++        if (int'(vif.err_cnt) != chk.n_timeout)
++            `uvm_error("TO", $sformatf("ERR_CNT = %0d, expected %0d", vif.err_cnt, chk.n_timeout))
++        if (vif.drop_cnt != 0)
++            `uvm_error("TO", $sformatf("DROP_CNT = %0d, frames came while the cluster was busy", vif.drop_cnt))
++        if (ccm.n_gather_wr != 0)
++            `uvm_error("TO", $sformatf("%0d partial-result writes after TIMEOUT", ccm.n_gather_wr))
++        if (ccm.n_done != 0)
++            `uvm_error("TO", $sformatf("DONE set %0d times", ccm.n_done))
++        if (vif.slot_st != 0 || vif.cl_busy != 0)
++            `uvm_error("TO", $sformatf("Host not idle at end: SLOT0_ST %0d, CL_BUSY %0d", vif.slot_st, vif.cl_busy))
++    endfunction
++endclass
+-- 
+2.43.0
+
