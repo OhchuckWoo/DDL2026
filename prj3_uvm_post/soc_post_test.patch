@@ -1,4 +1,4 @@
-From 2dabba5852091cbc4417c46ed3e1955703b5ce96 Mon Sep 17 00:00:00 2001
+From e15b1c9665d041e69f73d65d5214432e3dc15a49 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 09:50:41 +0000
 Subject: [PATCH] =?UTF-8?q?UVM:=20POST=20=EC=8B=A4=ED=8C=A8=20=EC=8B=9C?=
@@ -20,11 +20,11 @@ Claude-Session: https://claude.ai/code/session_01SCRAwEbNxdSeP5PxtjxAXX
 ---
  scripts/ci_uvm_steps.sh          |  23 ++--
  verif/uvm/agents/host_monitor.sv |  64 +++++++++++
- verif/uvm/soc_if.sv              |   9 ++
- verif/uvm/soc_tb_top.sv          |  11 ++
+ verif/uvm/soc_if.sv              |   8 ++
+ verif/uvm/soc_tb_top.sv          |   9 ++
  verif/uvm/soc_uvm_pkg.sv         |   2 +
  verif/uvm/tests/soc_post_test.sv | 183 +++++++++++++++++++++++++++++++
- 6 files changed, 283 insertions(+), 9 deletions(-)
+ 6 files changed, 280 insertions(+), 9 deletions(-)
  create mode 100644 verif/uvm/agents/host_monitor.sv
  create mode 100644 verif/uvm/tests/soc_post_test.sv
 
@@ -140,34 +140,26 @@ index 0000000..fab7ec0
 +    endfunction
 +endclass
 diff --git a/verif/uvm/soc_if.sv b/verif/uvm/soc_if.sv
-index 79c601d..aac44ac 100644
+index 2955725..91c4fc9 100644
 --- a/verif/uvm/soc_if.sv
 +++ b/verif/uvm/soc_if.sv
-@@ -28,3 +28,12 @@ interface cc_if (input logic clk);
-     logic [11:0] err_cnt, drop_cnt;   // Host Firmware 의 ERR_CNT, DROP_CNT (Shared RAM)
+@@ -25,3 +25,11 @@ interface cc_if (input logic clk);
+     logic [11:0] err_cnt, drop_cnt;   // Host Firmware : ERR_CNT, DROP_CNT (Shared RAM)
      logic [11:0] slot_st, cl_busy;    // SLOT0_ST, CL_BUSY
  endinterface
 +
-+// 수동 감시용: Host CPU 버스 (POST 시험). 0x200 이상이면 System Bus Controller 로 간다.
 +interface host_if (input logic clk);
 +    logic        rst_n;
-+    logic [9:0]  addr;                // Host CPU 주소
-+    logic        we;                  // 1 = 쓰기
-+    logic [11:0] wdata, rdata;        // 쓰는 값, 읽은 값 (Shared RAM 은 고장 주입이 적용된 값)
-+    logic        boot;                // BOOT_CTRL.BOOT: 1 = 아직 부트로더
++    logic [9:0]  addr;                // Host CPU address
++    logic        we;
++    logic [11:0] wdata, rdata;        // rdata: Shared RAM fault applied
++    logic        boot;                // BOOT_CTRL.BOOT
 +endinterface
 diff --git a/verif/uvm/soc_tb_top.sv b/verif/uvm/soc_tb_top.sv
-index 2b3bcf8..b074b2c 100644
+index e7b5fad..7b839f7 100644
 --- a/verif/uvm/soc_tb_top.sv
 +++ b/verif/uvm/soc_tb_top.sv
-@@ -1,5 +1,6 @@
- // UVM top: soc_top 과 인터페이스 연결, 데이터 로드, run_test
- //   +BOOTROM +FLASH (메모리 모델, TIMEOUT 시험은 flash_hang.hex), +FRAMES=<frames.hex> +LABELS=<labels.hex>, +UVM_TESTNAME
-+//   +SHARED_FAULT=<addr>,<mask>,<value> (POST 시험: Shared RAM 고장 주입, board/mem/sram_async.sv)
- `timescale 1ns/1ps
- module soc_tb_top;
-     import uvm_pkg::*;
-@@ -11,6 +12,7 @@ module soc_tb_top;
+@@ -10,6 +10,7 @@ module soc_tb_top;
      gpio_if gpio (clk);
      bus_if  bus  (clk);
      cc_if   cc   (clk);
@@ -175,11 +167,10 @@ index 2b3bcf8..b074b2c 100644
  
      soc_top dut (
          .clk, .rst_n,
-@@ -36,6 +38,14 @@ module soc_tb_top;
+@@ -34,6 +35,13 @@ module soc_tb_top;
      assign cc.drop_cnt    = dut.u_shared.mem[10'h2E9];   // DROP_CNT
      assign cc.err_cnt     = dut.u_shared.mem[10'h2EA];   // ERR_CNT
  
-+    // Host CPU 버스 (POST 시험)
 +    assign host.rst_n = rst_n;
 +    assign host.addr  = dut.h_addr;
 +    assign host.we    = dut.h_we;
@@ -190,7 +181,7 @@ index 2b3bcf8..b074b2c 100644
      initial begin
          string f;
          bit [7:0] fr [N_IMG_DATA * 128];
-@@ -46,6 +56,7 @@ module soc_tb_top;
+@@ -44,6 +52,7 @@ module soc_tb_top;
          uvm_config_db #(virtual gpio_if)::set(null, "*", "gpio_vif", gpio);
          uvm_config_db #(virtual bus_if)::set(null, "*", "bus_vif", bus);
          uvm_config_db #(virtual cc_if)::set(null, "*", "cc_vif", cc);

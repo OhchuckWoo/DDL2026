@@ -1,4 +1,4 @@
-From dcb3a303447284615aaa5de589349380747fbd60 Mon Sep 17 00:00:00 2001
+From 3b4fe14dd439aa1c69ed3f3b316fcad3bb4e2b36 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 08:17:53 +0000
 Subject: [PATCH] =?UTF-8?q?UVM:=20TIMEOUT=20=EC=8B=9C=ED=97=98=20(soc=5Fti?=
@@ -26,14 +26,14 @@ ERR_CNT 미증가, 정상 펌웨어)를 모두 잡는 것도 확인.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SCRAwEbNxdSeP5PxtjxAXX
 ---
- scripts/ci_uvm_steps.sh             |  8 ++-
- verif/uvm/agents/cc_monitor.sv      | 68 +++++++++++++++++++++
+ scripts/ci_uvm_steps.sh             |  8 +--
+ verif/uvm/agents/cc_monitor.sv      | 68 +++++++++++++++++++++++++
  verif/uvm/gen_uvm_data.py           |  5 +-
- verif/uvm/soc_if.sv                 | 11 ++++
- verif/uvm/soc_tb_top.sv             | 16 ++++-
+ verif/uvm/soc_if.sv                 | 12 ++++-
+ verif/uvm/soc_tb_top.sv             | 16 +++++-
  verif/uvm/soc_uvm_pkg.sv            |  2 +
- verif/uvm/tests/soc_timeout_test.sv | 94 +++++++++++++++++++++++++++++
- 7 files changed, 199 insertions(+), 5 deletions(-)
+ verif/uvm/tests/soc_timeout_test.sv | 78 +++++++++++++++++++++++++++++
+ 7 files changed, 179 insertions(+), 10 deletions(-)
  create mode 100644 verif/uvm/agents/cc_monitor.sv
  create mode 100644 verif/uvm/tests/soc_timeout_test.sv
 
@@ -140,58 +140,68 @@ index 0000000..90e7c76
 +    endfunction
 +endclass
 diff --git a/verif/uvm/gen_uvm_data.py b/verif/uvm/gen_uvm_data.py
-index 02490c3..e518130 100644
+index 02490c3..3d08f7d 100644
 --- a/verif/uvm/gen_uvm_data.py
 +++ b/verif/uvm/gen_uvm_data.py
-@@ -1,6 +1,6 @@
- #!/usr/bin/env python3
- """UVM 시험 데이터 생성: build/uvm/ 에 boot.hex, flash.hex(실제 CNN), frames.hex(시험 이미지 묶음),
+@@ -1,6 +1,3 @@
+-#!/usr/bin/env python3
+-"""UVM 시험 데이터 생성: build/uvm/ 에 boot.hex, flash.hex(실제 CNN), frames.hex(시험 이미지 묶음),
 -labels.hex, 그리고 SV 기준 모델용 cnn_weights.svh."""
-+labels.hex, SV 기준 모델용 cnn_weights.svh, 그리고 TIMEOUT 시험용 flash_hang.hex."""
  import json
  import sys
  from pathlib import Path
-@@ -21,6 +21,9 @@ def main():
+@@ -21,6 +18,8 @@ def main():
      asm.write_hex(OUT / "boot.hex", asm.assemble(ROOT / "sw/boot/bootloader.s").to_list(512))
      asm.write_hex(OUT / "flash.hex", mkflash.build(ROOT / "sw/host/host_fw.s", ROOT / "sw/app/user_data.s",
                                                     ROOT / "sw/worker/worker_fw.s"))
-+    # TIMEOUT 시험: Worker Firmware 만 DONE 을 쓰지 않는 펌웨어로 바꾼 Flash
 +    asm.write_hex(OUT / "flash_hang.hex", mkflash.build(ROOT / "sw/host/host_fw.s", ROOT / "sw/app/user_data.s",
 +                                                        ROOT / "verif/board/fw/cc_hang.s"))
      _, _, xt, yt = dataset.load()
      words, labels = [], []
      for i in range(N_IMG):
 diff --git a/verif/uvm/soc_if.sv b/verif/uvm/soc_if.sv
-index f3c6a81..79c601d 100644
+index f3c6a81..2955725 100644
 --- a/verif/uvm/soc_if.sv
 +++ b/verif/uvm/soc_if.sv
-@@ -17,3 +17,14 @@ interface bus_if (input logic clk);
+@@ -1,4 +1,3 @@
+-// UVM 테스트벤치 인터페이스
+ interface cam_if (input logic clk);
+     logic       vsync = 0, valid = 0;
+     logic [7:0] data  = '0;
+@@ -9,7 +8,6 @@ interface gpio_if (input logic clk);
+     logic [11:0] in = 12'h001;
+ endinterface
+ 
+-// 수동 감시용: DMA 가 Shared RAM 에 쓰는 워드와 전송 완료
+ interface bus_if (input logic clk);
+     logic       dma_wr;
+     logic [9:0] dma_addr;
+@@ -17,3 +15,13 @@ interface bus_if (input logic clk);
      logic       dma_done;
      logic       rst_n;
  endinterface
 +
-+// 수동 감시용: Cluster Controller 와 Host 시스템 변수 (TIMEOUT 시험)
 +interface cc_if (input logic clk);
 +    logic        rst_n;
-+    logic        wrst_n;              // 1 = Worker 실행 중 (RUN 상태)
++    logic        wrst_n;              // 1 = RUN
 +    logic        timeout_bit, done_bit; // CC_STAT.TIMEOUT, CC_STAT.DONE
-+    logic        evt_cluster;         // CLUSTER 인터럽트 이벤트 (1클럭 펄스)
-+    logic        gather_we;           // GATHER: 부분 결과를 Shared RAM 에 쓰는 클럭
-+    logic [11:0] err_cnt, drop_cnt;   // Host Firmware 의 ERR_CNT, DROP_CNT (Shared RAM)
++    logic        evt_cluster;         // CLUSTER interrupt event
++    logic        gather_we;           // GATHER
++    logic [11:0] err_cnt, drop_cnt;   // Host Firmware : ERR_CNT, DROP_CNT (Shared RAM)
 +    logic [11:0] slot_st, cl_busy;    // SLOT0_ST, CL_BUSY
 +endinterface
 diff --git a/verif/uvm/soc_tb_top.sv b/verif/uvm/soc_tb_top.sv
-index 784d6c8..2b3bcf8 100644
+index 784d6c8..e7b5fad 100644
 --- a/verif/uvm/soc_tb_top.sv
 +++ b/verif/uvm/soc_tb_top.sv
-@@ -1,5 +1,5 @@
- // UVM top: soc_top 과 인터페이스 연결, 데이터 로드, run_test
+@@ -1,5 +1,4 @@
+-// UVM top: soc_top 과 인터페이스 연결, 데이터 로드, run_test
 -//   +BOOTROM +FLASH (메모리 모델), +FRAMES=<frames.hex> +LABELS=<labels.hex>, +UVM_TESTNAME
-+//   +BOOTROM +FLASH (메모리 모델, TIMEOUT 시험은 flash_hang.hex), +FRAMES=<frames.hex> +LABELS=<labels.hex>, +UVM_TESTNAME
++// UVM top: run_test
  `timescale 1ns/1ps
  module soc_tb_top;
      import uvm_pkg::*;
-@@ -10,6 +10,7 @@ module soc_tb_top;
+@@ -10,6 +9,7 @@ module soc_tb_top;
      cam_if  cam  (clk);
      gpio_if gpio (clk);
      bus_if  bus  (clk);
@@ -199,11 +209,10 @@ index 784d6c8..2b3bcf8 100644
  
      soc_top dut (
          .clk, .rst_n,
-@@ -23,6 +24,18 @@ module soc_tb_top;
+@@ -23,6 +23,17 @@ module soc_tb_top;
      assign bus.dma_done = dut.u_dma.evt_dma;
      assign bus.rst_n    = rst_n;
  
-+    // Cluster Controller 내부 신호와 Host 시스템 변수 (주소는 sw/host/host_fw.s 의 .EQU)
 +    assign cc.rst_n       = rst_n;
 +    assign cc.wrst_n      = dut.u_cc.wrst_n;
 +    assign cc.timeout_bit = dut.u_cc.timeout_bit;
@@ -218,7 +227,7 @@ index 784d6c8..2b3bcf8 100644
      initial begin
          string f;
          bit [7:0] fr [N_IMG_DATA * 128];
-@@ -32,6 +45,7 @@ module soc_tb_top;
+@@ -32,6 +43,7 @@ module soc_tb_top;
          uvm_config_db #(virtual cam_if)::set(null, "*", "cam_vif", cam);
          uvm_config_db #(virtual gpio_if)::set(null, "*", "gpio_vif", gpio);
          uvm_config_db #(virtual bus_if)::set(null, "*", "bus_vif", bus);
@@ -245,23 +254,10 @@ index e95c8e3..1d16f16 100644
  endpackage
 diff --git a/verif/uvm/tests/soc_timeout_test.sv b/verif/uvm/tests/soc_timeout_test.sv
 new file mode 100644
-index 0000000..acc4ed4
+index 0000000..fce4673
 --- /dev/null
 +++ b/verif/uvm/tests/soc_timeout_test.sv
-@@ -0,0 +1,94 @@
-+// TIMEOUT 시험: DONE 을 쓰지 않는 Worker Firmware(verif/board/fw/cc_hang.s)로 Flash 를 바꿔
-+// 모든 프레임이 Cluster Controller TIMEOUT 으로 끝나게 하고, 보드가 약속대로 대처하는지 본다.
-+//   실행: +UVM_TESTNAME=soc_timeout_test +FLASH=build/uvm/flash_hang.hex
-+//
-+// 확인하는 것
-+//   1. RUN 은 정확히 CC_TIMEOUT(65,536)클럭 뒤에 끝나고, 그 클럭에 TIMEOUT 비트와 CLUSTER 이벤트
-+//   2. Host 가 TIMEOUT 비트를 곧바로 지움 (CLUSTER 핸들러)
-+//   3. 부분 결과를 쓰지 않음 (GATHER 없음), DONE 없음, GPIO 결과 없음
-+//   4. 받아들인 프레임마다 TIMEOUT 1번, Host 의 ERR_CNT 가 같은 수
-+//   5. TIMEOUT 뒤에도 다음 프레임을 다시 처리 (멈추지 않음), 끝나면 슬롯 FREE, CL_BUSY = 0
-+
-+// Scoreboard: 이 시험에서는 GPIO 결과가 하나도 없어야 정상이다.
-+// 기존 soc_scoreboard 는 결과가 없으면 오류이므로, factory 로 이 class 를 대신 끼운다.
+@@ -0,0 +1,78 @@
 +class soc_timeout_sb extends soc_scoreboard;
 +    `uvm_component_utils(soc_timeout_sb)
 +    function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -272,12 +268,11 @@ index 0000000..acc4ed4
 +    endfunction
 +endclass
 +
-+// RUN 하나하나를 검사한다 (cc_monitor 의 방송을 받음)
 +class soc_timeout_checker extends uvm_component;
 +    `uvm_component_utils(soc_timeout_checker)
 +    uvm_analysis_imp #(cc_run_item, soc_timeout_checker) imp;
 +    int n_run = 0, n_timeout = 0;
-+    int max_clear = 2000;           // TIMEOUT 뒤 Host 가 지우기까지 허용 클럭
++    int max_clear = 2000;           
 +    function new(string name, uvm_component parent); super.new(name, parent); imp = new("imp", this); endfunction
 +    function void write(cc_run_item t);
 +        n_run++;
@@ -304,13 +299,12 @@ index 0000000..acc4ed4
 +
 +    function new(string name, uvm_component parent);
 +        super.new(name, parent);
-+        // 간격 > RUN(65,536) + 여유: 앞 프레임이 TIMEOUT 으로 끝난 뒤 다음 프레임이 온다 (버림 없음)
 +        n_frames = 3; gap_min = 70000; gap_max = 80000;
 +    endfunction
 +
 +    function void build_phase(uvm_phase phase);
-+        soc_scoreboard::type_id::set_type_override(soc_timeout_sb::get_type());   // factory 바꿔 끼우기
-+        super.build_phase(phase);                                                  // env 생성
++        soc_scoreboard::type_id::set_type_override(soc_timeout_sb::get_type());   
++        super.build_phase(phase);                                                  
 +        ccm = cc_monitor::type_id::create("ccm", this);
 +        chk = soc_timeout_checker::type_id::create("chk", this);
 +        if (!uvm_config_db #(virtual cc_if)::get(this, "", "cc_vif", vif))
@@ -321,7 +315,6 @@ index 0000000..acc4ed4
 +        ccm.ap.connect(chk.imp);
 +    endfunction
 +
-+    // 시험이 끝난 뒤 전체 결과 확인 (run_phase 다음, report_phase 전)
 +    function void check_phase(uvm_phase phase);
 +        int n_acc = env.sb.n_acc;
 +        `uvm_info("TO", $sformatf("accepted %0d, RUN %0d, TIMEOUT %0d, ERR_CNT %0d, DROP_CNT %0d, GATHER writes %0d, DONE %0d",

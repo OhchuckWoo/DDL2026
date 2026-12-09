@@ -1,6 +1,4 @@
-// UVM top: soc_top 과 인터페이스 연결, 데이터 로드, run_test
-//   +BOOTROM +FLASH (메모리 모델, TIMEOUT 시험은 flash_hang.hex), +FRAMES=<frames.hex> +LABELS=<labels.hex>, +UVM_TESTNAME
-//   +SHARED_FAULT=<addr>,<mask>,<value> (POST 시험: Shared RAM 고장 주입, board/mem/sram_async.sv)
+// UVM top: run_test
 `timescale 1ns/1ps
 module soc_tb_top;
     import uvm_pkg::*;
@@ -26,7 +24,6 @@ module soc_tb_top;
     assign bus.dma_done = dut.u_dma.evt_dma;
     assign bus.rst_n    = rst_n;
 
-    // Cluster Controller 내부 신호와 Host 시스템 변수 (주소는 sw/host/host_fw.s 의 .EQU)
     assign cc.rst_n       = rst_n;
     assign cc.wrst_n      = dut.u_cc.wrst_n;
     assign cc.timeout_bit = dut.u_cc.timeout_bit;
@@ -38,7 +35,6 @@ module soc_tb_top;
     assign cc.drop_cnt    = dut.u_shared.mem[10'h2E9];   // DROP_CNT
     assign cc.err_cnt     = dut.u_shared.mem[10'h2EA];   // ERR_CNT
 
-    // Host CPU 버스 (POST 시험)
     assign host.rst_n = rst_n;
     assign host.addr  = dut.h_addr;
     assign host.we    = dut.h_we;
