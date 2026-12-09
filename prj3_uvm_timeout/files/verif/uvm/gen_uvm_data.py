@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""UVM 시험 데이터 생성: build/uvm/ 에 boot.hex, flash.hex(실제 CNN), frames.hex(시험 이미지 묶음),
-labels.hex, SV 기준 모델용 cnn_weights.svh, 그리고 TIMEOUT 시험용 flash_hang.hex."""
 import json
 import sys
 from pathlib import Path
@@ -21,7 +18,6 @@ def main():
     asm.write_hex(OUT / "boot.hex", asm.assemble(ROOT / "sw/boot/bootloader.s").to_list(512))
     asm.write_hex(OUT / "flash.hex", mkflash.build(ROOT / "sw/host/host_fw.s", ROOT / "sw/app/user_data.s",
                                                    ROOT / "sw/worker/worker_fw.s"))
-    # TIMEOUT 시험: Worker Firmware 만 DONE 을 쓰지 않는 펌웨어로 바꾼 Flash
     asm.write_hex(OUT / "flash_hang.hex", mkflash.build(ROOT / "sw/host/host_fw.s", ROOT / "sw/app/user_data.s",
                                                         ROOT / "verif/board/fw/cc_hang.s"))
     _, _, xt, yt = dataset.load()
