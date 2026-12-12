@@ -29,7 +29,7 @@ git am ~/DDL2026/prj3_uvm_timeout/soc_timeout_test.patch ~/DDL2026/prj3_uvm_post
 ## 2. 실행 (학교 서버, 팀 저장소 맨 위 폴더에서)
 
 ```
-export UVM_HOME=/usr/local/include/uvm
+export UVM_HOME=/usr/local/include/uvm/1800.2-2020.3.1/src
 bash ~/DDL2026/prj3_uvm_wave_bug/bug_check.sh
 ```
 

@@ -6,7 +6,14 @@
 #   - 파형: build/wave/<이름>.fst (GTKWave 로 연다). 파형 없이 하려면 TRACE= bash bug_check.sh
 #   - FST 빌드가 lz4.h 때문에 실패하면 VCD 로:  TRACE=--trace bash bug_check.sh
 set -u
-: "${UVM_HOME:=/usr/local/include/uvm}"
+# UVM 위치: UVM_HOME 이 비었거나 uvm_pkg.sv 가 없으면 학교 서버 경로에서 찾는다
+if [ ! -f "${UVM_HOME:-}/uvm_pkg.sv" ]; then
+  for d in /usr/local/include/uvm/*/src /usr/local/include/uvm/src /usr/local/include/uvm; do
+    [ -f "$d/uvm_pkg.sv" ] && { UVM_HOME=$d; break; }
+  done
+fi
+[ -f "${UVM_HOME:-}/uvm_pkg.sv" ] || { echo "uvm_pkg.sv 를 못 찾음. export UVM_HOME=<uvm_pkg.sv 가 있는 폴더> 후 다시 실행"; exit 1; }
+echo "UVM_HOME=$UVM_HOME"
 TRACE=${TRACE---trace-fst}
 EXT=fst; [ "$TRACE" = "--trace" ] && EXT=vcd
 L=build/logs/bug; W=build/wave; K=build/bug_bak
