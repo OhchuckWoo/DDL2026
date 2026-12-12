@@ -1,0 +1,14 @@
+[*] POST 시험: gtkwave build/wave/ok_post_2a0.fst post.gtkw
+@28
+soc_tb_top.host.rst_n
+soc_tb_top.host.boot
+@22
+soc_tb_top.host.addr[9:0]
+@28
+soc_tb_top.host.we
+@22
+soc_tb_top.host.wdata[11:0]
+soc_tb_top.host.rdata[11:0]
+soc_tb_top.gpio.out[11:0]
+@28
+soc_tb_top.cc.wrst_n

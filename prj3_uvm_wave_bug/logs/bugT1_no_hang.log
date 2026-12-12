@@ -1,0 +1,104 @@
+UVM_INFO /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_root.svh(449) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2017
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2-2017:UVM:1.0
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_INFO /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_root.svh(517) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test soc_timeout_test...
+[WAVE] build/wave/bugT1_no_hang.fst: clock 0 to end
+UVM_INFO /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(289) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "uvm_test_top" of the component "uvm_test_top" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ccm" of the component "uvm_test_top.ccm" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.ccm.ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "chk" of the component "uvm_test_top.chk" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "imp" of the component "uvm_test_top.chk.imp" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "env" of the component "uvm_test_top.env" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "bmon" of the component "uvm_test_top.env.bmon" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.bmon.ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cam" of the component "uvm_test_top.env.cam" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "drv" of the component "uvm_test_top.env.cam.drv" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.cam.drv.ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "rsp_port" of the component "uvm_test_top.env.cam.drv.rsp_port" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "seq_item_port" of the component "uvm_test_top.env.cam.drv.seq_item_port" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "mon" of the component "uvm_test_top.env.cam.mon" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.cam.mon.ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "sqr" of the component "uvm_test_top.env.cam.sqr" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "req_fifo" of the component "uvm_test_top.env.cam.sqr.req_fifo" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_ap" of the component "uvm_test_top.env.cam.sqr.req_fifo.get_ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_peek_export" of the component "uvm_test_top.env.cam.sqr.req_fifo.get_peek_export" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_ap" of the component "uvm_test_top.env.cam.sqr.req_fifo.put_ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_export" of the component "uvm_test_top.env.cam.sqr.req_fifo.put_export" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "rsp_export" of the component "uvm_test_top.env.cam.sqr.rsp_export" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "seq_item_export" of the component "uvm_test_top.env.cam.sqr.seq_item_export" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "sqr_rsp_analysis_fifo" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "analysis_export" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.analysis_export" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_ap" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.get_ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "get_peek_export" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.get_peek_export" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_ap" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.put_ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "put_export" of the component "uvm_test_top.env.cam.sqr.sqr_rsp_analysis_fifo.put_export" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cov" of the component "uvm_test_top.env.cov" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cam_imp" of the component "uvm_test_top.env.cov.cam_imp" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "out_imp" of the component "uvm_test_top.env.cov.out_imp" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "gpio" of the component "uvm_test_top.env.gpio" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "mon" of the component "uvm_test_top.env.gpio.mon" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "ap" of the component "uvm_test_top.env.gpio.mon.ap" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "sb" of the component "uvm_test_top.env.sb" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "acc_imp" of the component "uvm_test_top.env.sb.acc_imp" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "cam_imp" of the component "uvm_test_top.env.sb.cam_imp" violates the uvm component name constraints
+UVM_WARNING /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_traversal.svh(274) @ 0: reporter [UVM/COMP/NAME] the name "out_imp" of the component "uvm_test_top.env.sb.out_imp" violates the uvm component name constraints
+UVM_INFO verif/uvm/seq/soc_seq_lib.sv(24) @ 1625000000: uvm_test_top.env.cam.sqr@@seq [SEQ] img 41 label 3 gap 71569
+UVM_INFO verif/uvm/seq/soc_seq_lib.sv(24) @ 6285370000: uvm_test_top.env.cam.sqr@@seq [SEQ] img 26 label 2 gap 70908
+UVM_INFO verif/uvm/env/soc_scoreboard.sv(23) @ 6297168000: uvm_test_top.env.sb [SB] accepted frame fid 0 -> predicted class 3
+UVM_INFO verif/uvm/tests/soc_timeout_test.sv(19) @ 8239465000: uvm_test_top.chk [TO] RUN start 97114, len 29643, timeout 0, evt 0, cleared after -1
+UVM_ERROR verif/uvm/tests/soc_timeout_test.sv(21) @ 8239465000: uvm_test_top.chk [TO] RUN ended without TIMEOUT (hang firmware never finishes): RUN start 97114, len 29643, timeout 0, evt 0, cleared after -1
+UVM_INFO verif/uvm/env/soc_scoreboard.sv(35) @ 8290133000: uvm_test_top.env.sb [SB] frame_id 0 class 3 OK
+UVM_INFO verif/uvm/seq/soc_seq_lib.sv(24) @ 10902775000: uvm_test_top.env.cam.sqr@@seq [SEQ] img 24 label 4 gap 71744
+UVM_INFO verif/uvm/env/soc_scoreboard.sv(23) @ 10914573000: uvm_test_top.env.sb [SB] accepted frame fid 1 -> predicted class 2
+UVM_INFO verif/uvm/tests/soc_timeout_test.sv(19) @ 12861550000: uvm_test_top.chk [TO] RUN start 168151, len 29715, timeout 0, evt 0, cleared after -1
+UVM_ERROR verif/uvm/tests/soc_timeout_test.sv(21) @ 12861550000: uvm_test_top.chk [TO] RUN ended without TIMEOUT (hang firmware never finishes): RUN start 168151, len 29715, timeout 0, evt 0, cleared after -1
+UVM_INFO verif/uvm/env/soc_scoreboard.sv(35) @ 12912933000: uvm_test_top.env.sb [SB] frame_id 1 class 2 OK
+UVM_INFO verif/uvm/env/soc_scoreboard.sv(23) @ 15586318000: uvm_test_top.env.sb [SB] accepted frame fid 2 -> predicted class 4
+UVM_INFO verif/uvm/tests/soc_timeout_test.sv(19) @ 17538300000: uvm_test_top.chk [TO] RUN start 240024, len 29792, timeout 0, evt 0, cleared after -1
+UVM_ERROR verif/uvm/tests/soc_timeout_test.sv(21) @ 17538300000: uvm_test_top.chk [TO] RUN ended without TIMEOUT (hang firmware never finishes): RUN start 240024, len 29792, timeout 0, evt 0, cleared after -1
+UVM_INFO verif/uvm/env/soc_scoreboard.sv(35) @ 17589683000: uvm_test_top.env.sb [SB] frame_id 2 class 4 OK
+UVM_INFO verif/uvm/tests/soc_timeout_test.sv(62) @ 23374520000: uvm_test_top [TO] accepted 3, RUN 3, TIMEOUT 0, ERR_CNT 0, DROP_CNT 0, GATHER writes 192, DONE 3
+UVM_ERROR verif/uvm/tests/soc_timeout_test.sv(66) @ 23374520000: uvm_test_top [TO] 0 TIMEOUTs for 3 accepted frames
+UVM_ERROR verif/uvm/tests/soc_timeout_test.sv(72) @ 23374520000: uvm_test_top [TO] 192 partial-result writes after TIMEOUT
+UVM_ERROR verif/uvm/tests/soc_timeout_test.sv(74) @ 23374520000: uvm_test_top [TO] DONE set 3 times
+UVM_INFO verif/uvm/env/soc_coverage.sv(26) @ 23374520000: uvm_test_top.env.cov [COV] classes covered 3/10 [ 0:0 1:0 2:1 3:1 4:1 5:0 6:0 7:0 8:0 9:0 ], gaps short/mid/long 0/0/3
+UVM_INFO verif/uvm/tests/soc_timeout_test.sv(6) @ 23374520000: uvm_test_top.env.sb [SB] camera frames 3, accepted 3, outputs 3 (expected 0: every frame times out)
+UVM_ERROR verif/uvm/tests/soc_timeout_test.sv(7) @ 23374520000: uvm_test_top.env.sb [SB] 3 GPIO outputs, expected none
+UVM_INFO /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_report_server.svh(864) @ 23374520000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :   19
+UVM_WARNING :   39
+UVM_ERROR :    7
+UVM_FATAL :    0
+** Report counts by id
+[COV]     1
+[NO_DPI_TSTNAME]     1
+[RNTST]     1
+[SB]     8
+[SEQ]     3
+[TO]    10
+[UVM/COMP/NAME]    39
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+
+- /tmp/claude-0/s/342211541050/scratchpad/tools/uvm/src/base/uvm_root.svh:585: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 23ms; walltime 6.765 s; speed 3.455 ms/s
+- Verilator: cpu 6.643 s on 1 threads; allocated 226 MB

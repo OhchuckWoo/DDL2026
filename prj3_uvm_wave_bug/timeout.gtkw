@@ -1,0 +1,12 @@
+[*] TIMEOUT 시험: gtkwave build/wave/ok_timeout.fst timeout.gtkw
+@28
+soc_tb_top.cc.wrst_n
+soc_tb_top.dut.u_cc.state[2:0]
+@24
+soc_tb_top.dut.u_cc.timer[16:0]
+@28
+soc_tb_top.dut.u_cc.timeout_bit
+soc_tb_top.cc.evt_cluster
+@22
+soc_tb_top.cc.err_cnt[11:0]
+soc_tb_top.cc.drop_cnt[11:0]
