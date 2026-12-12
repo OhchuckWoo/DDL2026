@@ -58,6 +58,8 @@ run() {  # run <이름> <정상이면 pass, 버그면 bug> <실행파일> <시�
 }
 
 data() { python3 verif/uvm/gen_uvm_data.py > $L/data.log 2>&1 || { echo "어셈블 실패: $L/data.log"; exit 1; }; }
+# 버그가 실제로 들어갔는지(파일이 바뀌었는지) 확인. 안 바뀌었으면 시험하지 않고 알린다
+chk() { cmp -s "$1" "$K/$(basename "$1")" && { echo "삽입실패 $1 을 고치지 못함 (코드 모양이 다름). 이 버그는 건너뜀"; return 1; }; return 0; }
 back() { cp "$K/$(basename "$1")" "$1"; }
 
 X=build/uvm/bug/Vsoc_tb_top
@@ -71,27 +73,26 @@ echo "== TIMEOUT 버그"
 # T1: Worker 가 멈추지 않는 정상 펌웨어로 실행 -> TIMEOUT 이 안 생긴다
 run bugT1_no_hang bug $X soc_timeout_test build/uvm/flash.hex
 # T2: Host 펌웨어가 TIMEOUT 때 ERR_CNT 를 올리지 않는다
-sed -i '/^HC_TIMEOUT:/,/^HC_END:/{/ADDI m7, 1/d}' sw/host/host_fw.s
-data; run bugT2_no_errcnt bug $X soc_timeout_test build/uvm/flash_hang.hex
+sed -i -E '/^HC_TIMEOUT:/,/^HC_END:/{/^ +ADDI [a-z0-9]+, 1( |$)/d}' sw/host/host_fw.s
+chk sw/host/host_fw.s && data && run bugT2_no_errcnt bug $X soc_timeout_test build/uvm/flash_hang.hex
 back sw/host/host_fw.s; data
 
 echo "== POST 버그 (부트로더)"
 # P1: 실패 코드를 0xFFF 대신 0xFFE 로 낸다
-sed -i '/^POST_FAIL:/,/HALT/{/SUB m5, m2/{p}}' sw/boot/bootloader.s
-data; run bugP1_wrong_code bug $X soc_post_test build/uvm/flash.hex +SHARED_FAULT=2a0,004,000
+sed -i -E '/^POST_FAIL:/,/HALT/{/^ +SUB [a-z0-9]+, m2( |$)/{p}}' sw/boot/bootloader.s
+chk sw/boot/bootloader.s && data && run bugP1_wrong_code bug $X soc_post_test build/uvm/flash.hex +SHARED_FAULT=2a0,004,000
 back sw/boot/bootloader.s
 # P2: 실패해도 멈추지(HALT) 않고 부팅을 계속한다
 sed -i '/^POST_FAIL:/,/HALT/{s|^    HALT|    LIM COPY_HOST/4\n    BNEZ addr, addr|}' sw/boot/bootloader.s
-data; run bugP2_no_halt bug $X soc_post_test build/uvm/flash.hex +SHARED_FAULT=2a0,004,000
+chk sw/boot/bootloader.s && data && run bugP2_no_halt bug $X soc_post_test build/uvm/flash.hex +SHARED_FAULT=2a0,004,000
 back sw/boot/bootloader.s
 # P3: 읽은 값을 비교하지 않는다 (고장을 못 본다)
 sed -i '/^POST_R:/,/BNEZ ra, ra/{/BNEZ m1, addr/d}' sw/boot/bootloader.s
-data; run bugP3_no_compare bug $X soc_post_test build/uvm/flash.hex +SHARED_FAULT=2a0,004,000
+chk sw/boot/bootloader.s && data && run bugP3_no_compare bug $X soc_post_test build/uvm/flash.hex +SHARED_FAULT=2a0,004,000
 back sw/boot/bootloader.s; data
 
 echo "== TIMEOUT 버그 (회로, 다시 빌드)"
 # T3: Cluster Controller 가 1 클럭 일찍 TIMEOUT 을 낸다 (65536 -> 65535)
 sed -i 's/(CC_TIMEOUT - 1)/(CC_TIMEOUT - 2)/' board/periph/cluster_ctrl.sv
-build build/uvm/bug_rtl
-run bugT3_early_timeout bug build/uvm/bug_rtl/Vsoc_tb_top soc_timeout_test build/uvm/flash_hang.hex
+chk board/periph/cluster_ctrl.sv && build build/uvm/bug_rtl && run bugT3_early_timeout bug build/uvm/bug_rtl/Vsoc_tb_top soc_timeout_test build/uvm/flash_hang.hex
 echo "로그: $L/   파형: $W/"
